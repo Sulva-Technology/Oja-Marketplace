@@ -16,7 +16,7 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 /** Pages that must work without a session (the reset link in an e-mail). */
-const PUBLIC_PATHS = ['/reset-password', '/offline'];
+const PUBLIC_PATHS = ['/reset-password', '/verify-email', '/offline'];
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
     const pathname = usePathname();

@@ -112,6 +112,7 @@ export interface Me {
     phone: string | null;
     role: 'buyer' | 'worker' | 'admin';
     twoFactorEnabled: boolean;
+    emailVerifiedAt: string | null;
     createdAt: string;
 }
 
@@ -245,6 +246,10 @@ export const forgotPassword = (email: string) =>
     request<{ message: string }>('/auth/forgot-password', { method: 'POST', json: { emailOrPhone: email } });
 export const resetPassword = (token: string, newPassword: string) =>
     request<{ message: string }>('/auth/reset-password', { method: 'POST', json: { token, newPassword } });
+export const verifyEmail = (token: string) =>
+    request<{ message: string; verified: true }>('/auth/verify-email', { method: 'POST', json: { token } });
+export const resendVerification = () =>
+    request<{ message: string; verified: boolean }>('/auth/resend-verification', { method: 'POST' });
 export const changePassword = (currentPassword: string, newPassword: string) =>
     request<{ message: string }>('/auth/change-password', { method: 'POST', json: { currentPassword, newPassword } });
 export const logoutEverywhere = () => request<{ message: string }>('/auth/logout-all', { method: 'POST' });
