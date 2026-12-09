@@ -23,3 +23,5 @@ npm run dev                    # http://localhost:3000
 - Sessions: 15-minute access tokens with rotating refresh tokens, held in `localStorage`; a strict CSP (see `next.config.mjs`) is part of that trade-off. Worker accounts are turned away with a pointer to the worker portal.
 - Chat is REST + polling (every few seconds). The API also offers Socket.IO for a future live upgrade.
 - `NEXT_PUBLIC_*` values are baked in at build time. Add this app's origin to the API's `CORS_ORIGINS` and set the API's `BUYER_PORTAL_URL` to it.
+- Sign-up shows "you agree to the Terms and Privacy Policy" with links to `<NEXT_PUBLIC_LANDING_URL>/terms` and `/privacy` (hosted by the landing page). Set `NEXT_PUBLIC_LANDING_URL` so the links appear.
+- New accounts must confirm their email (link sent by the API, handled at `/verify-email`) before paying, adding a bank account or uploading an ID; an amber banner prompts for it until then.

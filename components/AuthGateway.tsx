@@ -7,6 +7,20 @@ import * as api from '@/lib/api';
 import { passwordOk, PASSWORD_HINT } from '@/lib/format';
 import { Mail, Lock, Eye, EyeOff, ArrowRight, ShieldCheck, CheckCircle, User, KeyRound, ArrowLeft, Phone } from 'lucide-react';
 
+/** Base URL of the public site that hosts /terms and /privacy. Links are shown only when it is configured. */
+const SITE_URL = (process.env.NEXT_PUBLIC_LANDING_URL ?? '').replace(/\/+$/, '');
+
+function LegalNote() {
+    const link = 'underline underline-offset-2 font-semibold';
+    return (
+        <p className="text-[11px] text-zinc-500 dark:text-zinc-400 leading-tight">
+            By creating an account you agree to Oja&apos;s{' '}
+            {SITE_URL ? <a href={`${SITE_URL}/terms`} target="_blank" rel="noopener noreferrer" className={link}>Terms of Service</a> : 'Terms of Service'} and{' '}
+            {SITE_URL ? <a href={`${SITE_URL}/privacy`} target="_blank" rel="noopener noreferrer" className={link}>Privacy Policy</a> : 'Privacy Policy'}.
+        </p>
+    );
+}
+
 interface AuthGatewayProps {
     /** Called after a session has been created, so the provider can load the user. */
     onAuthSuccess?: () => Promise<void> | void;
@@ -227,9 +241,7 @@ export default function AuthGateway({ onAuthSuccess, isGatewayMode = false }: Au
                                     {passwordField('su-password', 'new-password')}
                                     <p className="text-[11px] text-zinc-400 mt-1">{PASSWORD_HINT}.</p>
                                 </div>
-                                <p className="text-[11px] text-zinc-500 dark:text-zinc-400 leading-tight">
-                                    By creating an account you agree to Oja&apos;s Terms of Service and Privacy Policy.
-                                </p>
+                                <LegalNote />
                                 <button type="submit" disabled={loading} className="w-full bg-primary hover:bg-teal-600 text-white font-bold py-3.5 px-4 rounded-xl text-xs transition-all flex items-center justify-center gap-2 shadow-lg active:scale-95 disabled:opacity-50">
                                     {loading ? 'Creating account…' : (<><span>Create account</span><ArrowRight className="w-4 h-4" /></>)}
                                 </button>
