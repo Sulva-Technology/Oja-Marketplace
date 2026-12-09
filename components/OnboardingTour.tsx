@@ -140,14 +140,11 @@ export function OnboardingTour() {
     if (isCompleted || activeStep === -1) return null;
 
     // Determine card placement position coordinates dynamically
+    // Centred with auto margins rather than a translate: motion's scale animation owns `transform`.
+    const centered = { position: 'fixed' as const, inset: 0, margin: 'auto', height: 'fit-content' };
     const getCardStyle = () => {
         if (!rect) {
-            return {
-                top: '50%',
-                left: '50%',
-                transform: 'translate(-50%, -50%)',
-                position: 'fixed' as const,
-            };
+            return centered;
         }
 
         const spaceBelow = window.innerHeight - (rect.y + rect.h);
@@ -156,22 +153,17 @@ export function OnboardingTour() {
         if (spaceBelow > 260) {
             return {
                 top: rect.y + rect.h + 16,
-                left: Math.max(16, Math.min(window.innerWidth - 356, rect.x + rect.w / 2 - 170)),
+                left: Math.max(16, Math.min(window.innerWidth - Math.min(340, window.innerWidth - 32) - 16, rect.x + rect.w / 2 - 170)),
                 position: 'fixed' as const,
             };
         } else if (spaceAbove > 260) {
             return {
                 top: rect.y - 240,
-                left: Math.max(16, Math.min(window.innerWidth - 356, rect.x + rect.w / 2 - 170)),
+                left: Math.max(16, Math.min(window.innerWidth - Math.min(340, window.innerWidth - 32) - 16, rect.x + rect.w / 2 - 170)),
                 position: 'fixed' as const,
             };
         } else {
-            return {
-                top: '50%',
-                left: '50%',
-                transform: 'translate(-50%, -50%)',
-                position: 'fixed' as const,
-            };
+            return centered;
         }
     };
 
@@ -223,7 +215,7 @@ export function OnboardingTour() {
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
                 style={getCardStyle()}
-                className="w-[340px] bg-white rounded-[32px] p-6 shadow-2xl border border-slate-200/50 pointer-events-auto select-none"
+                className="w-[340px] max-w-[calc(100vw-32px)] bg-white rounded-[32px] p-6 shadow-2xl border border-slate-200/50 pointer-events-auto select-none"
             >
                 <div className="flex justify-between items-start mb-4">
                     <span className="text-[10px] font-black uppercase tracking-wider text-primary bg-primary/10 px-2.5 py-1 rounded-full">

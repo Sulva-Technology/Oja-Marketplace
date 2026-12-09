@@ -166,7 +166,7 @@ function BookingsInner() {
       )}
 
       {dialog && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-0 sm:p-4" onClick={() => !busy && setDialog(null)}>
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[60] flex items-end sm:items-center justify-center p-0 sm:p-4" onClick={() => !busy && setDialog(null)}>
           <div role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()} className="bg-white dark:bg-zinc-900 rounded-t-2xl sm:rounded-2xl w-full max-w-md p-6 space-y-4 border border-zinc-200 dark:border-zinc-800">
             <div className="flex justify-between items-start">
               <h2 className="text-lg font-bold text-zinc-900 dark:text-zinc-50">
