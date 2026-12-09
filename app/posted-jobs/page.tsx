@@ -1,233 +1,104 @@
 'use client';
 
-import React, { useEffect, useState, useCallback } from 'react';
-import { Navigation } from '@/components/Navigation';
-import { BottomNav } from '@/components/BottomNav';
-import { useAuth } from '@/components/AuthProvider';
-import {
-  getMyPostedJobs,
-  updateJobApplicationStatus,
-  PostedJob,
-} from '@/lib/api';
-import {
-  Briefcase,
-  MapPin,
-  Calendar,
-  DollarSign,
-  Users,
-  CheckCircle2,
-  XCircle,
-  Loader2,
-  RefreshCw,
-} from 'lucide-react';
+import { useState } from 'react';
+import Link from 'next/link';
+import useSWR from 'swr';
+import { Briefcase, Calendar, CheckCircle2, Loader2, MapPin, Users, XCircle } from 'lucide-react';
+import * as api from '@/lib/api';
+import { formatDate, naira } from '@/lib/format';
+
+const STATUS_TONE: Record<string, string> = {
+  open: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400',
+  assigned: 'bg-blue-100 text-blue-700 dark:bg-blue-950/40 dark:text-blue-400',
+  closed: 'bg-zinc-100 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400',
+};
 
 export default function PostedJobsPage() {
-  const { user } = useAuth();
-  const [jobs, setJobs] = useState<PostedJob[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [updatingId, setUpdatingId] = useState<string | null>(null);
+  const { data: jobs, error, isLoading, mutate } = useSWR('posted-jobs', api.getMyPostedJobs, { refreshInterval: 30_000 });
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
 
-  const loadJobs = useCallback(async () => {
-    setLoading(true);
+  async function act(id: string, fn: () => Promise<unknown>, ok: string) {
+    setBusyId(id);
+    setMessage(null);
     try {
-      const data = await getMyPostedJobs(user?.email);
-      setJobs(data);
-    } catch {
-      setJobs([]);
+      await fn();
+      await mutate();
+      setMessage({ ok: true, text: ok });
+    } catch (e) {
+      setMessage({ ok: false, text: api.errorMessage(e) });
     } finally {
-      setLoading(false);
+      setBusyId(null);
     }
-  }, [user?.email]);
-
-  useEffect(() => {
-    loadJobs();
-  }, [loadJobs]);
-
-  const handleApplicationAction = async (
-    jobId: string,
-    appId: string,
-    status: 'accepted' | 'rejected',
-  ) => {
-    setUpdatingId(appId);
-    try {
-      await updateJobApplicationStatus(jobId, appId, status);
-      await loadJobs();
-    } finally {
-      setUpdatingId(null);
-    }
-  };
+  }
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-zinc-950 pb-24 md:pb-12">
-      <Navigation />
-      <main className="max-w-5xl mx-auto px-4 sm:px-6 pt-24">
-        <div className="flex items-center justify-between mb-8">
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-zinc-50">
-              My Posted Jobs
-            </h1>
-            <p className="text-sm text-gray-500 dark:text-zinc-400 mt-1">
-              Track your job requests and review applications from workers.
-            </p>
-          </div>
-          <button
-            onClick={loadJobs}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium border border-gray-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-gray-700 dark:text-zinc-200 hover:bg-gray-100 dark:hover:bg-zinc-800 transition-colors"
-          >
-            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
-            Refresh
-          </button>
+    <main className="max-w-3xl mx-auto px-4 py-6 pb-28 md:pb-8">
+      <h1 className="text-3xl font-black text-zinc-900 dark:text-zinc-50 mb-1">Posted jobs</h1>
+      <p className="text-sm text-zinc-500 dark:text-zinc-400 mb-6">Review who applied. Accepting an application creates the booking — you then pay into escrow from <Link href="/bookings" className="text-primary font-semibold">My bookings</Link>.</p>
+
+      {message && <p role="status" className={`mb-4 text-sm font-semibold rounded-xl p-3 ${message.ok ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/30' : 'bg-red-50 text-red-600 dark:bg-red-950/30'}`}>{message.text}</p>}
+
+      {isLoading ? (
+        <div className="py-16 flex justify-center text-zinc-400" role="status"><Loader2 className="w-5 h-5 animate-spin" /></div>
+      ) : error ? (
+        <div role="alert" className="py-12 text-center"><p className="text-sm text-zinc-500 mb-3">{api.errorMessage(error)}</p><button onClick={() => mutate()} className="text-sm font-bold text-primary">Try again</button></div>
+      ) : !jobs || jobs.length === 0 ? (
+        <div className="py-16 text-center bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl">
+          <Briefcase className="w-12 h-12 text-zinc-300 dark:text-zinc-700 mx-auto mb-4" />
+          <h2 className="font-bold text-lg text-zinc-900 dark:text-zinc-50 mb-1">No jobs posted yet</h2>
+          <p className="text-sm text-zinc-500">Use “Post a job” in the menu to let verified workers come to you.</p>
         </div>
-
-        {loading ? (
-          <div className="flex items-center justify-center py-20 text-gray-500">
-            <Loader2 className="w-6 h-6 animate-spin mr-2" />
-            Loading your posted jobs...
-          </div>
-        ) : jobs.length === 0 ? (
-          <div className="bg-white dark:bg-zinc-900 rounded-2xl border border-gray-100 dark:border-zinc-800 p-12 text-center">
-            <Briefcase className="w-10 h-10 text-gray-300 dark:text-zinc-600 mx-auto mb-3" />
-            <h2 className="text-lg font-semibold text-gray-900 dark:text-zinc-100">
-              No posted jobs yet
-            </h2>
-            <p className="text-sm text-gray-500 dark:text-zinc-400 mt-1">
-              Click &ldquo;Post a Job&rdquo; in the top navigation bar to create your first job request.
-            </p>
-          </div>
-        ) : (
-          <div className="space-y-6">
-            {jobs.map((job) => (
-              <div
-                key={job.id}
-                className="bg-white dark:bg-zinc-900 rounded-2xl border border-gray-100 dark:border-zinc-800 p-6 shadow-sm"
-              >
-                <div className="flex flex-wrap items-start justify-between gap-4">
-                  <div>
-                    <div className="flex items-center gap-2.5 flex-wrap">
-                      <h2 className="text-lg font-bold text-gray-900 dark:text-zinc-50">
-                        {job.title}
-                      </h2>
-                      <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-primary/10 text-primary dark:text-teal-400">
-                        {job.category}
-                      </span>
-                      <span
-                        className={`px-2.5 py-0.5 rounded-full text-xs font-semibold capitalize ${
-                          job.status === 'open'
-                            ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-400'
-                            : 'bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-400'
-                        }`}
-                      >
-                        {job.status}
-                      </span>
-                    </div>
-                    {job.description && (
-                      <p className="text-sm text-gray-600 dark:text-zinc-400 mt-2">
-                        {job.description}
-                      </p>
-                    )}
-                    <div className="flex flex-wrap items-center gap-4 text-xs text-gray-500 dark:text-zinc-400 mt-3">
-                      <span className="inline-flex items-center gap-1">
-                        <MapPin className="w-3.5 h-3.5" />
-                        {job.location}
-                      </span>
-                      {job.budget !== undefined && (
-                        <span className="inline-flex items-center gap-1">
-                          <DollarSign className="w-3.5 h-3.5" />
-                          ₦{job.budget.toLocaleString()}
-                        </span>
-                      )}
-                      {job.scheduledDate && (
-                        <span className="inline-flex items-center gap-1">
-                          <Calendar className="w-3.5 h-3.5" />
-                          {job.scheduledDate}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                  <div className="inline-flex items-center gap-1.5 text-sm font-semibold text-gray-700 dark:text-zinc-200 bg-gray-100 dark:bg-zinc-800 px-3 py-1.5 rounded-full">
-                    <Users className="w-4 h-4" />
-                    {job.applications.length}{' '}
-                    {job.applications.length === 1 ? 'Application' : 'Applications'}
-                  </div>
+      ) : (
+        <ul className="space-y-4">
+          {jobs.map((job) => (
+            <li key={job.id} className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 shadow-sm space-y-3">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <h2 className="font-bold text-zinc-900 dark:text-zinc-50">{job.title}</h2>
+                  <p className="text-xs text-primary font-semibold">{job.category}</p>
                 </div>
-
-                <div className="mt-5 pt-5 border-t border-gray-100 dark:border-zinc-800">
-                  <h3 className="text-xs font-semibold uppercase tracking-wider text-gray-400 mb-3">
-                    Worker Applications
-                  </h3>
-                  {job.applications.length === 0 ? (
-                    <p className="text-sm text-gray-500 dark:text-zinc-400">
-                      No workers have applied yet.
-                    </p>
-                  ) : (
-                    <div className="space-y-3">
-                      {job.applications.map((app) => (
-                        <div
-                          key={app.id}
-                          className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl bg-gray-50 dark:bg-zinc-800/60 border border-gray-100 dark:border-zinc-800"
-                        >
-                          <div>
-                            <div className="flex items-center gap-2">
-                              <span className="font-semibold text-sm text-gray-900 dark:text-zinc-100">
-                                {app.workerName}
-                              </span>
-                              {app.proposedBudget !== undefined && (
-                                <span className="text-xs font-medium text-primary dark:text-teal-400">
-                                  • ₦{app.proposedBudget.toLocaleString()}
-                                </span>
-                              )}
-                              <span
-                                className={`text-xs font-semibold capitalize px-2 py-0.5 rounded-full ${
-                                  app.status === 'accepted'
-                                    ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400'
-                                    : app.status === 'rejected'
-                                    ? 'bg-red-100 text-red-700 dark:bg-red-950/60 dark:text-red-400'
-                                    : 'bg-gray-200 text-gray-700 dark:bg-zinc-700 dark:text-zinc-300'
-                                }`}
-                              >
-                                {app.status}
-                              </span>
-                            </div>
-                            <p className="text-sm text-gray-600 dark:text-zinc-300 mt-1">
-                              {app.message}
-                            </p>
-                          </div>
-
-                          {app.status === 'pending' && (
-                            <div className="flex items-center gap-2 shrink-0">
-                              <button
-                                disabled={updatingId === app.id}
-                                onClick={() =>
-                                  handleApplicationAction(job.id, app.id, 'accepted')
-                                }
-                                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-primary text-white hover:opacity-90 disabled:opacity-50"
-                              >
-                                <CheckCircle2 className="w-3.5 h-3.5" />
-                                Accept
-                              </button>
-                              <button
-                                disabled={updatingId === app.id}
-                                onClick={() =>
-                                  handleApplicationAction(job.id, app.id, 'rejected')
-                                }
-                                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold border border-red-200 dark:border-red-900 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 disabled:opacity-50"
-                              >
-                                <XCircle className="w-3.5 h-3.5" />
-                                Reject
-                              </button>
-                            </div>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
+                <span className={`text-[11px] font-bold px-2.5 py-1 rounded-full capitalize ${STATUS_TONE[job.status]}`}>{job.status}</span>
               </div>
-            ))}
-          </div>
-        )}
-      </main>
-      <BottomNav />
-    </div>
+              <div className="flex flex-wrap gap-x-5 gap-y-1 text-xs text-zinc-500 dark:text-zinc-400">
+                <span className="flex items-center gap-1"><MapPin className="w-3.5 h-3.5" />{job.location}</span>
+                {job.budget != null && <span className="font-bold text-zinc-800 dark:text-zinc-200">{naira(job.budget)}</span>}
+                {job.scheduledDate && <span className="flex items-center gap-1"><Calendar className="w-3.5 h-3.5" />{formatDate(job.scheduledDate, true)}</span>}
+                <span className="flex items-center gap-1"><Users className="w-3.5 h-3.5" />{job.applications.length} applicant{job.applications.length === 1 ? '' : 's'}</span>
+              </div>
+              {job.description && <p className="text-sm text-zinc-600 dark:text-zinc-400 whitespace-pre-wrap">{job.description}</p>}
+
+              {job.applications.length > 0 && (
+                <ul className="divide-y divide-zinc-100 dark:divide-zinc-800 border border-zinc-100 dark:border-zinc-800 rounded-xl">
+                  {job.applications.map((a) => (
+                    <li key={a.id} className="p-3 space-y-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <div>
+                          <Link href={`/messages?to=${a.workerId}`} className="font-bold text-sm text-zinc-900 dark:text-zinc-50 hover:underline">{a.workerName}</Link>
+                          {a.proposedBudget != null && <span className="ml-2 text-xs font-bold text-primary">{naira(a.proposedBudget)}</span>}
+                        </div>
+                        <span className="text-[10px] font-bold uppercase text-zinc-400">{a.status}</span>
+                      </div>
+                      <p className="text-xs text-zinc-600 dark:text-zinc-400 whitespace-pre-wrap">{a.message}</p>
+                      {job.status === 'open' && a.status === 'pending' && (
+                        <div className="flex gap-2">
+                          <button disabled={busyId === a.id} onClick={() => act(a.id, () => api.updateJobApplicationStatus(job.id, a.id, 'accepted'), `Accepted ${a.workerName}. Pay into escrow from My bookings to lock it in.`)} className="bg-emerald-600 text-white text-xs font-bold px-3 py-2 rounded-lg flex items-center gap-1 disabled:opacity-50"><CheckCircle2 className="w-3.5 h-3.5" /> Accept</button>
+                          <button disabled={busyId === a.id} onClick={() => act(a.id, () => api.updateJobApplicationStatus(job.id, a.id, 'rejected'), 'Application declined.')} className="border border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300 text-xs font-bold px-3 py-2 rounded-lg flex items-center gap-1 disabled:opacity-50"><XCircle className="w-3.5 h-3.5" /> Decline</button>
+                        </div>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
+
+              <div className="flex gap-2">
+                {job.booking && <Link href="/bookings" className="text-xs font-bold text-primary">Go to booking →</Link>}
+                {job.status === 'open' && <button disabled={busyId === job.id} onClick={() => act(job.id, () => api.closeJob(job.id), 'Job closed.')} className="text-xs font-bold text-zinc-500 hover:underline disabled:opacity-50">Close job</button>}
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </main>
   );
 }

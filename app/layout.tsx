@@ -1,11 +1,8 @@
 import type { Metadata, Viewport } from 'next';
 import { ThemeProvider } from '@/components/ThemeProvider';
 import { AuthProvider } from '@/components/AuthProvider';
-import { Navigation } from '@/components/Navigation';
-import { BottomNav } from '@/components/BottomNav';
-import { OnboardingTour } from '@/components/OnboardingTour';
+import { AppShell } from '@/components/AppShell';
 import { ServiceWorkerRegistrar } from '@/components/ServiceWorkerRegistrar';
-import { PwaInstallPrompt } from '@/components/PwaInstallPrompt';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -38,8 +35,6 @@ export const viewport: Viewport = {
   themeColor: '#0B3D3E',
   width: 'device-width',
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -48,14 +43,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="antialiased min-h-screen transition-colors duration-200 bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-50">
         <ThemeProvider>
           <AuthProvider>
-            <Navigation />
-            <div className="pt-16">
-              {children}
-            </div>
-            <BottomNav />
-            <OnboardingTour />
+            <AppShell>{children}</AppShell>
             <ServiceWorkerRegistrar />
-            <PwaInstallPrompt />
           </AuthProvider>
         </ThemeProvider>
       </body>

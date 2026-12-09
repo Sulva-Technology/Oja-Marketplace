@@ -114,6 +114,8 @@ export function OnboardingTour() {
                 window.removeEventListener('scroll', updateRect);
             };
         }
+        // updateRect is recreated every render for the current step; re-subscribing only when the step changes is intended.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [activeStep]);
 
     const handleNext = () => {

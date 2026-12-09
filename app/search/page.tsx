@@ -1,290 +1,118 @@
 'use client';
 
-import { useState, useMemo } from 'react';
-import PaymentModal from '@/components/PaymentModal';
-import { Star, MapPin, Shield, CheckCircle, Search, SlidersHorizontal, ArrowUpDown } from 'lucide-react';
-import Image from 'next/image';
+import { Suspense, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import useSWR from 'swr';
+import { Search, SlidersHorizontal } from 'lucide-react';
+import * as api from '@/lib/api';
+import type { Worker } from '@/lib/api';
+import BookingModal from '@/components/BookingModal';
+import { WorkerCard } from '@/components/WorkerCard';
+import { WorkerCardSkeleton } from '@/components/WorkerCardSkeleton';
 
-const MOCK_WORKERS = [
-  {
-    id: 1,
-    name: 'Sarah Jenkins',
-    profession: 'Home Cleaner',
-    category: 'Cleaning',
-    rating: 4.9,
-    reviews: 124,
-    hourlyRate: 35,
-    location: 'Downtown',
-    image: 'https://picsum.photos/seed/sarah/200/200',
-    verified: true,
-    badges: ['Top Rated', 'Fast Responder'],
-    about: 'Experienced cleaner specializing in deep cleaning and move-in/move-out services. Bring my own eco-friendly supplies.'
-  },
-  {
-    id: 2,
-    name: 'Marcus Chen',
-    profession: 'Plumber',
-    category: 'Plumbing',
-    rating: 4.8,
-    reviews: 89,
-    hourlyRate: 85,
-    location: 'Metro Area',
-    image: 'https://picsum.photos/seed/marcus/200/200',
-    verified: true,
-    badges: ['Licensed'],
-    about: 'Licensed master plumber with 15 years of experience. Available for emergency calls and routine maintenance.'
-  },
-  {
-    id: 3,
-    name: 'Elena Rodriguez',
-    profession: 'Electrician',
-    category: 'Electrical',
-    rating: 4.7,
-    reviews: 56,
-    hourlyRate: 95,
-    location: 'Westside',
-    image: 'https://picsum.photos/seed/elena/200/200',
-    verified: true,
-    badges: ['Licensed', 'Insured'],
-    about: 'Residential electrical expert. Wiring, fixtures, panel upgrades, and smart home installations.'
-  },
-  {
-    id: 4,
-    name: 'David Smith',
-    profession: 'Landscaper',
-    category: 'Landscaping',
-    rating: 4.9,
-    reviews: 210,
-    hourlyRate: 45,
-    location: 'All Areas',
-    image: 'https://picsum.photos/seed/david/200/200',
-    verified: true,
-    badges: ['Top Rated'],
-    about: 'Professional lawn care, garden design, and seasonal yard cleanup services.'
-  },
-  {
-    id: 5,
-    name: 'Robert Taylor',
-    profession: 'General Handyman',
-    category: 'Handyman',
-    rating: 4.6,
-    reviews: 42,
-    hourlyRate: 50,
-    location: 'Downtown',
-    image: 'https://picsum.photos/seed/robert/200/200',
-    verified: false,
-    badges: ['Insured'],
-    about: 'Lawn fixtures, wall hanging, furniture assembly, and general home repairs.'
-  },
-  {
-    id: 6,
-    name: 'Lisa Anderson',
-    profession: 'Deep Cleaning Specialist',
-    category: 'Cleaning',
-    rating: 5.0,
-    reviews: 67,
-    hourlyRate: 40,
-    location: 'Westside',
-    image: 'https://picsum.photos/seed/lisa/200/200',
-    verified: true,
-    badges: ['Top Rated', 'Perfect Score'],
-    about: '14 years of commercial and residential deep cleaning experience. Eco-friendly cleaning products included.'
-  }
-];
+const SORTS = [
+  ['rating', 'Top rated'],
+  ['price_asc', 'Price: low to high'],
+  ['price_desc', 'Price: high to low'],
+  ['newest', 'Newest'],
+] as const;
 
-export default function SearchPage() {
-  const [searchQuery, setSearchQuery] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState('All');
-  const [selectedWorker, setSelectedWorker] = useState<any>(null);
-  const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
-  const [sortBy, setSortBy] = useState<'rating' | 'priceAsc' | 'priceDesc'>('rating');
-  const [showVerifiedOnly, setShowVerifiedOnly] = useState(false);
+function SearchInner() {
+  const router = useRouter();
+  const params = useSearchParams();
+  const q = params.get('q') ?? '';
+  const categoryId = params.get('category') ?? '';
+  const sort = params.get('sort') ?? 'rating';
+  const page = Math.max(1, Number(params.get('page') ?? 1) || 1);
 
-  const categories = ['All', 'Cleaning', 'Plumbing', 'Electrical', 'Landscaping', 'Handyman'];
+  const [draft, setDraft] = useState(q);
+  const [booking, setBooking] = useState<Worker | null>(null);
 
-  const filteredAndSortedWorkers = useMemo(() => {
-    let result = [...MOCK_WORKERS];
+  const categories = useSWR('categories', api.getCategories);
+  const workers = useSWR(['workers', q, categoryId, sort, page], () => api.getWorkers({ q: q || undefined, categoryId: categoryId || undefined, sort, page, limit: 12 }), { keepPreviousData: true });
 
-    if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase();
-      result = result.filter(
-        (w) =>
-          w.name.toLowerCase().includes(q) ||
-          w.profession.toLowerCase().includes(q) ||
-          w.about.toLowerCase().includes(q)
-      );
-    }
-
-    if (selectedCategory !== 'All') {
-      result = result.filter((w) => w.category === selectedCategory);
-    }
-
-    if (showVerifiedOnly) {
-      result = result.filter((w) => w.verified);
-    }
-
-    if (sortBy === 'rating') {
-      result.sort((a, b) => b.rating - a.rating);
-    } else if (sortBy === 'priceAsc') {
-      result.sort((a, b) => a.hourlyRate - b.hourlyRate);
-    } else if (sortBy === 'priceDesc') {
-      result.sort((a, b) => b.hourlyRate - a.hourlyRate);
-    }
-
-    return result;
-  }, [searchQuery, selectedCategory, showVerifiedOnly, sortBy]);
-
-  const handleBook = (worker: any) => {
-    setSelectedWorker(worker);
-    setIsPaymentModalOpen(true);
+  const update = (next: Record<string, string>) => {
+    const sp = new URLSearchParams(params.toString());
+    for (const [k, v] of Object.entries(next)) (v ? sp.set(k, v) : sp.delete(k));
+    if (!('page' in next)) sp.delete('page');
+    router.replace(`/search?${sp.toString()}`);
   };
 
+  const total = workers.data?.total ?? 0;
+  const pages = Math.max(1, Math.ceil(total / (workers.data?.pageSize ?? 12)));
+
   return (
-    <main className="max-w-4xl mx-auto px-4 py-6 pb-24 md:pb-8">
-      {/* Header section */}
+    <main className="max-w-5xl mx-auto px-4 py-6 pb-24 md:pb-8">
       <div className="mb-6">
-        <h1 className="text-3xl font-bold text-zinc-900 dark:text-zinc-50 mb-2">Search Local Pros</h1>
-        <p className="text-zinc-500 dark:text-zinc-400">Discover and hire verified professionals with Oja escrow safeguards.</p>
+        <h1 className="text-3xl font-bold text-zinc-900 dark:text-zinc-50 mb-2">Search local pros</h1>
+        <p className="text-zinc-500 dark:text-zinc-400">Every professional here has had their identity document reviewed by Oja, and your payment stays in escrow until you approve the work.</p>
       </div>
 
-      {/* Search Input Card */}
-      <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 shadow-sm mb-6 flex flex-col md:flex-row gap-4 items-center">
+      <form
+        onSubmit={(e) => { e.preventDefault(); update({ q: draft.trim() }); }}
+        className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 shadow-sm mb-6 flex flex-col md:flex-row gap-4 items-center"
+      >
         <div className="relative w-full flex-1">
           <Search className="absolute left-4 top-3.5 w-5 h-5 text-zinc-400" />
-          <input
-            type="text"
-            placeholder="Search by name, trade or keyword..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-xl py-3 pl-12 pr-4 text-zinc-900 dark:text-zinc-50 outline-none focus:ring-2 focus:ring-primary dark:focus:ring-primary/50 text-sm placeholder-zinc-400"
-          />
+          <input type="search" aria-label="Search professionals" placeholder="Search by name, trade or keyword…" value={draft} onChange={(e) => setDraft(e.target.value)} className="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-xl py-3 pl-12 pr-4 text-zinc-900 dark:text-zinc-50 outline-none focus:ring-2 focus:ring-primary text-sm placeholder-zinc-400" />
         </div>
-        <div className="flex gap-3 w-full md:w-auto shrink-0 justify-end">
-          <div className="flex items-center gap-2 bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-xl px-3 py-2">
-            <SlidersHorizontal className="w-4 h-4 text-zinc-400" />
-            <span className="text-xs font-medium text-zinc-600 dark:text-zinc-300">Filters</span>
-            <input
-              type="checkbox"
-              id="verified-only"
-              checked={showVerifiedOnly}
-              onChange={(e) => setShowVerifiedOnly(e.target.checked)}
-              className="ml-2 accent-primary scale-105 rounded"
-            />
-            <label htmlFor="verified-only" className="text-xs text-zinc-500 dark:text-zinc-400 select-none cursor-pointer">Verified</label>
-          </div>
-
-          <div className="flex items-center gap-2 bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-xl px-3 py-2">
-            <ArrowUpDown className="w-4 h-4 text-zinc-400" />
-            <select
-              value={sortBy}
-              onChange={(e: any) => setSortBy(e.target.value)}
-              className="bg-transparent border-none text-xs font-medium text-zinc-650 dark:text-zinc-300 outline-none cursor-pointer"
-            >
-              <option value="rating">Top Rated</option>
-              <option value="priceAsc">Price: Low-High</option>
-              <option value="priceDesc">Price: High-Low</option>
-            </select>
-          </div>
+        <div className="flex items-center gap-2 bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-xl px-3 py-2">
+          <SlidersHorizontal className="w-4 h-4 text-zinc-400" />
+          <select aria-label="Sort results" value={sort} onChange={(e) => update({ sort: e.target.value })} className="bg-transparent border-none text-xs font-medium text-zinc-700 dark:text-zinc-300 outline-none cursor-pointer">
+            {SORTS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+          </select>
         </div>
-      </div>
+        <button type="submit" className="bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 font-bold py-3 px-6 rounded-xl text-sm">Search</button>
+      </form>
 
-      {/* Category Pills */}
-      <div className="flex gap-2 overflow-x-auto pb-4 mb-4 scrollbar-hide -mx-4 px-4 md:mx-0 md:px-0">
-        {categories.map((category) => (
-          <button
-            key={category}
-            onClick={() => setSelectedCategory(category)}
-            className={`whitespace-nowrap px-4 py-2 rounded-full text-sm font-medium transition-colors border ${selectedCategory === category
-                ? 'bg-zinc-900 border-zinc-900 text-white dark:bg-zinc-150 dark:border-zinc-150 dark:text-zinc-950'
-                : 'bg-white border-zinc-200 text-zinc-650 dark:bg-zinc-900 dark:border-zinc-800 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800'
-              }`}
-          >
-            {category}
+      <div className="flex gap-2 overflow-x-auto pb-4 mb-4 -mx-4 px-4 md:mx-0 md:px-0">
+        {[{ id: '', name: 'All' }, ...(categories.data ?? [])].map((c) => (
+          <button key={c.id || 'all'} onClick={() => update({ category: c.id })} className={`whitespace-nowrap px-4 py-2 rounded-full text-sm font-medium transition-colors border ${categoryId === c.id ? 'bg-zinc-900 border-zinc-900 text-white dark:bg-zinc-100 dark:border-zinc-100 dark:text-zinc-950' : 'bg-white border-zinc-200 text-zinc-600 dark:bg-zinc-900 dark:border-zinc-800 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800'}`}>
+            {c.name}
           </button>
         ))}
       </div>
 
-      {/* Results Section */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {filteredAndSortedWorkers.length > 0 ? (
-          filteredAndSortedWorkers.map((worker) => (
-            <div key={worker.id} className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 shadow-sm hover:shadow-md transition-shadow">
-              <div className="flex gap-4">
-                <div className="relative w-20 h-20 rounded-xl overflow-hidden shrink-0">
-                  <Image src={worker.image} alt={worker.name} fill className="object-cover" referrerPolicy="no-referrer" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-start justify-between">
-                    <div>
-                      <h3 className="font-bold text-lg text-zinc-900 dark:text-zinc-50 flex items-center gap-1">
-                        {worker.name}
-                        {worker.verified && <CheckCircle className="w-4 h-4 text-blue-500" />}
-                      </h3>
-                      <p className="text-sm font-medium text-zinc-600 dark:text-zinc-300">{worker.profession}</p>
-                    </div>
-                    <div className="text-right">
-                      <div className="font-bold text-lg text-zinc-900 dark:text-zinc-50">${worker.hourlyRate}<span className="text-sm font-normal text-zinc-500 dark:text-zinc-400">/hr</span></div>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-3 mt-2 text-sm text-zinc-500 dark:text-zinc-400">
-                    <div className="flex items-center gap-1 font-medium text-zinc-700 dark:text-zinc-300">
-                      <Star className="w-4 h-4 text-amber-400 fill-amber-400" />
-                      {worker.rating} <span className="text-zinc-450 dark:text-zinc-400 font-normal">({worker.reviews})</span>
-                    </div>
-                    <div className="flex items-center gap-1">
-                      <MapPin className="w-4 h-4" />
-                      {worker.location}
-                    </div>
-                  </div>
-                </div>
+      {workers.error ? (
+        <div role="alert" className="py-16 text-center bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl">
+          <p className="text-sm text-zinc-500 mb-3">{api.errorMessage(workers.error)}</p>
+          <button onClick={() => workers.mutate()} className="text-sm font-bold text-primary">Try again</button>
+        </div>
+      ) : (
+        <>
+          <p className="text-xs text-zinc-400 mb-3" aria-live="polite">{workers.isLoading ? 'Searching…' : `${total} professional${total === 1 ? '' : 's'} found`}</p>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {workers.isLoading ? (
+              [...Array(4)].map((_, i) => <WorkerCardSkeleton key={i} />)
+            ) : workers.data && workers.data.items.length > 0 ? (
+              workers.data.items.map((w) => <WorkerCard key={w.id} worker={w} onBook={setBooking} />)
+            ) : (
+              <div className="col-span-full py-16 text-center bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl">
+                <Search className="w-12 h-12 text-zinc-300 dark:text-zinc-700 mx-auto mb-4" />
+                <h3 className="font-bold text-lg text-zinc-900 dark:text-zinc-50 mb-1">No professionals found</h3>
+                <p className="text-sm text-zinc-500 dark:text-zinc-400">Try a different category or search term. You can also post a job and let pros come to you.</p>
               </div>
-
-              <div className="mt-4 flex flex-wrap gap-2">
-                {worker.badges.map(badge => (
-                  <span key={badge} className="px-2 py-1 bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 text-xs rounded-md font-medium">
-                    {badge}
-                  </span>
-                ))}
-                <span className="px-2 py-1 bg-emerald-50 text-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-400 text-xs rounded-md font-medium flex items-center gap-1">
-                  <Shield className="w-3 h-3" /> Escrow Protect
-                </span>
-              </div>
-
-              <p className="mt-4 text-sm text-zinc-600 dark:text-zinc-400 line-clamp-2">
-                {worker.about}
-              </p>
-
-              <div className="mt-5">
-                <button
-                  onClick={() => handleBook(worker)}
-                  className="w-full bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 font-medium py-2.5 rounded-xl hover:bg-zinc-800 dark:hover:bg-zinc-100 transition-colors"
-                >
-                  Book Now
-                </button>
-              </div>
-            </div>
-          ))
-        ) : (
-          <div className="col-span-full py-16 text-center bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl">
-            <Search className="w-12 h-12 text-zinc-300 dark:text-zinc-700 mx-auto mb-4" />
-            <h3 className="font-bold text-lg text-zinc-900 dark:text-zinc-50 mb-1">No professionals found</h3>
-            <p className="text-sm text-zinc-500 dark:text-zinc-400">Try adjusting your filters or search terms.</p>
+            )}
           </div>
-        )}
-      </div>
+          {pages > 1 && (
+            <div className="flex items-center justify-center gap-3 mt-6 text-sm">
+              <button disabled={page <= 1} onClick={() => update({ page: String(page - 1) })} className="px-4 py-2 rounded-xl border border-zinc-200 dark:border-zinc-800 disabled:opacity-40">Previous</button>
+              <span className="text-zinc-500">Page {page} of {pages}</span>
+              <button disabled={page >= pages} onClick={() => update({ page: String(page + 1) })} className="px-4 py-2 rounded-xl border border-zinc-200 dark:border-zinc-800 disabled:opacity-40">Next</button>
+            </div>
+          )}
+        </>
+      )}
 
-      <PaymentModal
-        isOpen={isPaymentModalOpen}
-        onClose={() => setIsPaymentModalOpen(false)}
-        bookingDetails={selectedWorker ? {
-          serviceName: selectedWorker.profession,
-          workerName: selectedWorker.name,
-          amount: selectedWorker.hourlyRate,
-          fee: selectedWorker.hourlyRate * 0.1
-        } : undefined}
-      />
+      <BookingModal worker={booking} onClose={() => setBooking(null)} />
     </main>
   );
 }
 
+export default function SearchPage() {
+  return (
+    <Suspense fallback={null}>
+      <SearchInner />
+    </Suspense>
+  );
+}

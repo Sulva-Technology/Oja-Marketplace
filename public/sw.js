@@ -7,7 +7,7 @@
 //   • Media / External Images              ➜ Stale-while-revalidate
 // ============================================================
 
-const CACHE_VERSION = 'v1.0.1';
+const CACHE_VERSION = 'v1.1.0';
 const STATIC_CACHE = `oja-static-${CACHE_VERSION}`;
 const DYNAMIC_CACHE = `oja-dynamic-${CACHE_VERSION}`;
 
@@ -52,7 +52,7 @@ self.addEventListener('fetch', (event) => {
     if (!url.protocol.startsWith('http')) return;
 
     // Cross-origin control: allow same-origin or explicit assets (e.g. photos)
-    if (url.origin !== self.location.origin && !url.hostname.includes('picsum.photos')) {
+    if (url.origin !== self.location.origin) {
         return;
     }
 

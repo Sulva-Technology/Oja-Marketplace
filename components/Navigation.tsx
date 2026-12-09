@@ -2,21 +2,26 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
+import useSWR from 'swr';
+import * as api from '@/lib/api';
+import { initials } from '@/lib/format';
 import { useAuth } from '@/components/AuthProvider';
 import PostJobModal from '@/components/PostJobModal';
 import {
   Search,
   Bell,
-  MapPin,
-  Menu,
   LogOut,
 } from 'lucide-react';
 
 export const Navigation = React.memo(function Navigation() {
   const pathname = usePathname();
+  const router = useRouter();
   const { logout, user } = useAuth();
   const [isPostJobOpen, setIsPostJobOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const conversations = useSWR('conversations', api.getConversations, { refreshInterval: 15_000 });
+  const unread = (conversations.data ?? []).reduce((n, c) => n + c.unread, 0);
 
   return (
     <>
@@ -29,23 +34,23 @@ export const Navigation = React.memo(function Navigation() {
             </div>
             <span className="text-xl font-bold text-surface-dark dark:text-zinc-50 hidden lg:block">Oja</span>
           </Link>
-          <div className="relative hidden lg:flex items-center">
-            <div className="flex items-center bg-gray-50 dark:bg-zinc-950 border border-gray-200 dark:border-zinc-850 rounded-full h-11 px-4 shadow-sm w-[400px]">
+          <form
+            role="search"
+            onSubmit={(e) => { e.preventDefault(); router.push(`/search${query.trim() ? `?q=${encodeURIComponent(query.trim())}` : ''}`); }}
+            className="relative hidden lg:flex items-center"
+          >
+            <div className="flex items-center bg-gray-50 dark:bg-zinc-950 border border-gray-200 dark:border-zinc-850 rounded-full h-11 px-4 shadow-sm w-[360px]">
               <Search className="w-5 h-5 text-gray-400" />
               <input
-                type="text"
+                type="search"
+                aria-label="Search services"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
                 placeholder="What service do you need?"
                 className="bg-transparent border-none outline-none text-sm w-full px-3 text-gray-700 dark:text-zinc-300 placeholder-gray-400"
               />
-              <div className="h-6 w-px bg-gray-200 dark:bg-zinc-800 mx-2" />
-              <MapPin className="w-4 h-4 text-gray-400 shrink-0" />
-              <input
-                type="text"
-                placeholder="Location"
-                className="bg-transparent border-none outline-none text-sm w-24 px-2 text-gray-700 dark:text-zinc-300 placeholder-gray-400"
-              />
             </div>
-          </div>
+          </form>
         </div>
         <nav className="flex items-center gap-6">
           <Link
@@ -105,10 +110,10 @@ export const Navigation = React.memo(function Navigation() {
             Post a Job
           </button>
           <div className="flex items-center gap-4 border-l border-gray-200 dark:border-zinc-800 pl-6 ml-2">
-            <button className="text-gray-500 hover:text-primary dark:hover:text-teal-400 transition-colors relative">
+            <Link href="/messages" aria-label={unread ? `Messages, ${unread} unread` : 'Messages'} className="text-gray-500 hover:text-primary dark:hover:text-teal-400 transition-colors relative">
               <Bell className="w-5 h-5" />
-              <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-accent rounded-full border-2 border-white dark:border-zinc-950"></span>
-            </button>
+              {unread > 0 && <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 text-[10px] font-bold text-white bg-accent rounded-full flex items-center justify-center">{unread > 9 ? '9+' : unread}</span>}
+            </Link>
             <Link
               href="/profile"
               id="tour-buyer-profile-desktop"
@@ -118,7 +123,7 @@ export const Navigation = React.memo(function Navigation() {
                 }`}
               title={user?.name || 'Profile'}
             >
-              <img src="https://picsum.photos/seed/avatar1/100/100" alt="Avatar" className="w-full h-full object-cover" />
+              <span className="w-full h-full flex items-center justify-center bg-primary/15 text-primary text-xs font-bold">{initials(user?.name ?? user?.email)}</span>
             </Link>
             <button
               onClick={() => logout()}
@@ -133,7 +138,7 @@ export const Navigation = React.memo(function Navigation() {
 
       {/* Mobile Header */}
       <header className="md:hidden fixed top-0 w-full z-50 bg-white/90 dark:bg-zinc-900/90 backdrop-blur-md border-b border-gray-100 dark:border-zinc-800 h-16 flex items-center px-4 justify-between">
-        <Menu className="w-6 h-6 text-gray-700 dark:text-zinc-350" />
+        <div className="w-8" />
         <Link href="/" className="flex items-center gap-2">
           <div className="w-7 h-7 rounded-full bg-primary flex items-center justify-center">
             <span className="text-white font-bold text-sm leading-none">O</span>
@@ -141,7 +146,7 @@ export const Navigation = React.memo(function Navigation() {
           <span className="text-lg font-bold text-surface-dark dark:text-zinc-50">Oja</span>
         </Link>
         <div className="w-8 flex justify-end">
-          <Search className="w-5 h-5 text-gray-700 dark:text-zinc-350" />
+          <Link href="/search" aria-label="Search"><Search className="w-5 h-5 text-gray-700 dark:text-zinc-350" /></Link>
         </div>
       </header>
 
