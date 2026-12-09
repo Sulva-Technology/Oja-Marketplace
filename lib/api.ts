@@ -1,16 +1,16 @@
 /**
  * Oja Marketplace (buyer app) — API client.
  *
- * Every call carries the short-lived access token; on a 401 the client rotates the refresh token once
- * (single-flight) and replays the request. If that fails the session is cleared and the app returns to sign-in.
- * Tokens live in localStorage; the CSP in next.config.js is part of keeping that safe.
+ * All calls go to this site's own /api/oja/* proxy (see lib/bff.ts), which holds the session in httpOnly cookies:
+ * no token is ever readable by page scripts. On a 401 the client asks the proxy to rotate the session once
+ * (single-flight) and replays the request. If that fails the app returns to sign-in.
+ * localStorage only holds a non-secret "a session probably exists" hint, to avoid pointless requests for visitors.
  */
 
-export const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001/api/v1').replace(/\/+$/, '');
+export const API_URL = '/api/oja';
 export const WORKER_PORTAL_URL = process.env.NEXT_PUBLIC_WORKER_PORTAL_URL ?? 'http://localhost:3002';
 
-const ACCESS_KEY = 'oja_buyer_access';
-const REFRESH_KEY = 'oja_buyer_refresh';
+const SESSION_HINT = 'oja_buyer_session';
 export const LOGOUT_EVENT = 'oja:buyer-logout';
 
 export class ApiError extends Error {
@@ -20,42 +20,27 @@ export class ApiError extends Error {
 }
 
 const isBrowser = () => typeof window !== 'undefined';
-const getAccess = () => (isBrowser() ? localStorage.getItem(ACCESS_KEY) : null);
-const getRefresh = () => (isBrowser() ? localStorage.getItem(REFRESH_KEY) : null);
-
-export function setTokens(access: string, refresh: string) {
-    localStorage.setItem(ACCESS_KEY, access);
-    localStorage.setItem(REFRESH_KEY, refresh);
-}
+export const hasSession = () => isBrowser() && localStorage.getItem(SESSION_HINT) === '1';
+export const markSession = () => { if (isBrowser()) localStorage.setItem(SESSION_HINT, '1'); };
 export function clearTokens() {
-    if (!isBrowser()) return;
-    localStorage.removeItem(ACCESS_KEY);
-    localStorage.removeItem(REFRESH_KEY);
+    if (isBrowser()) localStorage.removeItem(SESSION_HINT);
 }
-export const hasSession = () => !!getRefresh();
+
+const CLIENT_HEADER = { 'X-Oja-Client': 'web' };
 
 let refreshing: Promise<boolean> | null = null;
 
-async function rotateTokens(): Promise<boolean> {
-    const refreshToken = getRefresh();
-    if (!refreshToken) return false;
+async function rotateSession(): Promise<boolean> {
     try {
-        const res = await fetch(`${API_URL}/auth/refresh`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ refreshToken }),
-        });
-        if (!res.ok) return false;
-        const data = await res.json();
-        setTokens(data.accessToken, data.refreshToken);
-        return true;
+        const res = await fetch(`${API_URL}/auth/refresh`, { method: 'POST', headers: CLIENT_HEADER, cache: 'no-store' });
+        return res.ok;
     } catch {
         return false;
     }
 }
 
 function refreshOnce(): Promise<boolean> {
-    if (!refreshing) refreshing = rotateTokens().finally(() => { refreshing = null; });
+    if (!refreshing) refreshing = rotateSession().finally(() => { refreshing = null; });
     return refreshing;
 }
 
@@ -70,15 +55,14 @@ type Init = Omit<RequestInit, 'body'> & { json?: unknown };
 
 async function raw(path: string, init: Init = {}, retry = true): Promise<Response> {
     const headers = new Headers(init.headers);
-    const token = getAccess();
-    if (token) headers.set('Authorization', `Bearer ${token}`);
+    for (const [k, v] of Object.entries(CLIENT_HEADER)) headers.set(k, v);
     let body: string | undefined;
     if (init.json !== undefined) {
         headers.set('Content-Type', 'application/json');
         body = JSON.stringify(init.json);
     }
     const res = await fetch(`${API_URL}${path}`, { ...init, headers, body, cache: 'no-store' });
-    if (res.status === 401 && retry && getRefresh() && !path.startsWith('/auth/')) {
+    if (res.status === 401 && retry && !path.startsWith('/auth/')) {
         if (await refreshOnce()) return raw(path, init, false);
         clearTokens();
         if (isBrowser()) window.dispatchEvent(new Event(LOGOUT_EVENT));
@@ -208,35 +192,28 @@ export interface ChatMessage {
 
 // ─── Auth ────────────────────────────────────────────────────────────────────
 
-interface LoginResponse { accessToken: string; refreshToken: string; role: Me['role']; user: { id: string; email: string; name?: string; role: Me['role'] } }
-
-async function authPost(path: string, json: unknown): Promise<LoginResponse> {
-    const res = await fetch(`${API_URL}${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(json) });
+async function authPost(path: string, json: unknown): Promise<unknown> {
+    const res = await fetch(`${API_URL}${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json', ...CLIENT_HEADER }, body: JSON.stringify(json), cache: 'no-store' });
     if (!res.ok) throw await parseError(res);
     return res.json();
 }
 
-/** Signs in; workers are told to use the worker portal and never get a buyer session. */
+/** Signs in. The proxy refuses (and revokes) sessions for the wrong kind of account, so a successful call is a buyer session. */
 export async function login(email: string, password: string, code?: string) {
-    const data = await authPost('/auth/login', { email, password, ...(code ? { code } : {}) });
-    if (data.role !== 'buyer') {
-        await fetch(`${API_URL}/auth/logout`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ refreshToken: data.refreshToken }) }).catch(() => undefined);
-        throw new ApiError(data.role === 'worker' ? 'This is a worker account. Please sign in on the Oja worker portal.' : 'This account cannot sign in here.', 403, 'WRONG_PORTAL');
-    }
-    setTokens(data.accessToken, data.refreshToken);
+    await authPost('/auth/login', { email, password, ...(code ? { code } : {}) });
+    markSession();
 }
 
 export async function register(input: { email: string; password: string; name: string; phone?: string }) {
-    const data = await authPost('/auth/register', { ...input, role: 'buyer' });
-    setTokens(data.accessToken, data.refreshToken);
+    await authPost('/auth/register', { ...input, role: 'buyer' });
+    markSession();
 }
 
 export async function logout() {
-    const refreshToken = getRefresh();
     try {
-        if (refreshToken) await raw('/auth/logout', { method: 'POST', json: { refreshToken } }, false);
+        await fetch(`${API_URL}/auth/logout`, { method: 'POST', headers: CLIENT_HEADER, cache: 'no-store' });
     } catch {
-        /* local session is cleared regardless */
+        /* the local hint is cleared regardless */
     } finally {
         clearTokens();
     }

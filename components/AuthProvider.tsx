@@ -24,13 +24,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const [ready, setReady] = useState(false);
 
     const refreshUser = useCallback(async () => {
-        if (!api.hasSession()) {
-            setUser(null);
-            return;
-        }
         try {
             const me = await api.getMe();
             if (me.role !== 'buyer') throw new Error('wrong portal');
+            api.markSession();
             setUser(me);
         } catch {
             api.clearTokens();
