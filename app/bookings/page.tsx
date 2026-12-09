@@ -100,14 +100,14 @@ function BookingsInner() {
 
       <div className="grid grid-cols-2 gap-2 bg-zinc-100 dark:bg-zinc-900 p-1.5 rounded-2xl mb-6" role="tablist">
         {(['active', 'past'] as const).map((t) => (
-          <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className={`py-2 rounded-xl text-sm font-bold capitalize ${tab === t ? 'bg-white dark:bg-zinc-800 shadow-sm text-zinc-900 dark:text-white' : 'text-zinc-500'}`}>{t}</button>
+          <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className={`py-2 rounded-xl text-sm font-bold capitalize ${tab === t ? 'bg-white dark:bg-zinc-800 shadow-sm text-zinc-900 dark:text-white' : 'text-zinc-600 dark:text-zinc-400'}`}>{t}</button>
         ))}
       </div>
 
       {toast && <p role="status" className={`mb-4 text-sm font-semibold rounded-xl p-3 ${toast.ok ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-400' : 'bg-red-50 text-red-600 dark:bg-red-950/30'}`}>{toast.text}</p>}
 
       {isLoading ? (
-        <div className="py-16 flex justify-center text-zinc-400" role="status"><Loader2 className="w-5 h-5 animate-spin" /></div>
+        <div className="py-16 flex justify-center text-zinc-500 dark:text-zinc-400" role="status"><Loader2 className="w-5 h-5 animate-spin" /></div>
       ) : error ? (
         <div role="alert" className="py-12 text-center"><p className="text-sm text-zinc-500 mb-3">{api.errorMessage(error)}</p><button onClick={() => mutate()} className="text-sm font-bold text-primary">Try again</button></div>
       ) : list.length === 0 ? (
@@ -175,7 +175,7 @@ function BookingsInner() {
                 {dialog.kind === 'review' && `Review ${dialog.booking.worker.name ?? 'the worker'}`}
                 {dialog.kind === 'cancel' && 'Cancel this booking?'}
               </h2>
-              <button aria-label="Close" onClick={() => setDialog(null)} className="text-zinc-400"><X className="w-5 h-5" /></button>
+              <button aria-label="Close" onClick={() => setDialog(null)} className="text-zinc-500 dark:text-zinc-400"><X className="w-5 h-5" /></button>
             </div>
 
             {dialog.kind === 'release' && <p className="text-sm text-zinc-600 dark:text-zinc-400">This pays {naira(dialog.booking.price)} to {dialog.booking.worker.name ?? 'the worker'} and cannot be undone. Only confirm if the work is finished to your satisfaction.</p>}

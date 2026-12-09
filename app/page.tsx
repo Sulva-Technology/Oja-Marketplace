@@ -41,7 +41,7 @@ export default function Home() {
             <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-white tracking-tight leading-tight">
               {user?.name ? `Hi ${user.name.split(' ')[0]}, find` : 'Find'} trusted local <span className="text-primary">professionals</span>
             </h1>
-            <p className="text-zinc-400 text-sm sm:text-base max-w-lg">
+            <p className="text-zinc-500 dark:text-zinc-400 text-sm sm:text-base max-w-lg">
               Book verified workers and pay into escrow. Your money is released only when you confirm the job is done.
             </p>
             {total != null && total > 0 && <p className="text-zinc-300 text-xs font-semibold">{total} verified professional{total === 1 ? '' : 's'} ready to work</p>}
@@ -49,7 +49,7 @@ export default function Home() {
 
           <form onSubmit={goSearch} className="mt-8 bg-white dark:bg-zinc-800 rounded-2xl p-2 shadow-2xl flex flex-col sm:flex-row gap-2 max-w-3xl">
             <div className="relative flex-1">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-zinc-400" />
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-zinc-500 dark:text-zinc-400" />
               <input type="search" aria-label="What service do you need?" placeholder="What service do you need?" value={query} onChange={(e) => setQuery(e.target.value)} className="w-full bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-xl py-3.5 pl-12 pr-4 text-sm text-zinc-900 dark:text-zinc-50 outline-none focus:ring-2 focus:ring-primary placeholder-zinc-400" />
             </div>
             <button type="submit" className="bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 font-bold py-3.5 px-8 rounded-xl text-sm hover:bg-zinc-800 dark:hover:bg-zinc-100 transition-colors flex items-center justify-center gap-2 shrink-0 shadow-sm">

@@ -68,9 +68,9 @@ function Thread({ otherId, name, onBack }: { otherId: string; name: string; onBa
         <div aria-hidden className="w-10 h-10 rounded-full bg-primary/15 text-primary font-bold flex items-center justify-center">{initials(name)}</div>
         <div className="flex-1 min-w-0">
           <h2 className="font-bold text-zinc-900 dark:text-zinc-50 truncate">{name}</h2>
-          <p className="text-[11px] text-zinc-400 flex items-center gap-1"><ShieldAlert className="w-3 h-3" /> Keep payments inside Oja so escrow protects you</p>
+          <p className="text-[11px] text-zinc-500 dark:text-zinc-400 flex items-center gap-1"><ShieldAlert className="w-3 h-3" /> Keep payments inside Oja so escrow protects you</p>
         </div>
-        <button onClick={() => setReporting((v) => !v)} className="text-xs text-zinc-400 hover:text-red-500 flex items-center gap-1"><Flag className="w-3.5 h-3.5" /> Report</button>
+        <button onClick={() => setReporting((v) => !v)} className="text-xs text-zinc-500 dark:text-zinc-400 hover:text-red-500 flex items-center gap-1"><Flag className="w-3.5 h-3.5" /> Report</button>
       </header>
       {reporting && (
         <form onSubmit={report} className="p-3 border-b border-zinc-100 dark:border-zinc-800 flex gap-2">
@@ -78,19 +78,19 @@ function Thread({ otherId, name, onBack }: { otherId: string; name: string; onBa
           <button className="bg-red-600 text-white text-xs font-bold px-3 rounded-xl">Send report</button>
         </form>
       )}
-      {note && <p role="status" className="px-4 py-2 text-xs text-emerald-600 bg-emerald-50 dark:bg-emerald-950/20">{note}</p>}
+      {note && <p role="status" className="px-4 py-2 text-xs text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/20">{note}</p>}
 
       <div className="flex-1 overflow-y-auto p-4 space-y-3" aria-live="polite">
-        {!data && !error && <div className="flex justify-center py-10 text-zinc-400"><Loader2 className="w-5 h-5 animate-spin" /></div>}
+        {!data && !error && <div className="flex justify-center py-10 text-zinc-500 dark:text-zinc-400"><Loader2 className="w-5 h-5 animate-spin" /></div>}
         {error && <p role="alert" className="text-sm text-red-500 text-center">{api.errorMessage(error)}</p>}
-        {data?.length === 0 && <p className="text-center text-sm text-zinc-400 py-10">Say hello to {name}. Describe what you need and when.</p>}
+        {data?.length === 0 && <p className="text-center text-sm text-zinc-500 dark:text-zinc-400 py-10">Say hello to {name}. Describe what you need and when.</p>}
         {data?.map((m) => {
           const mine = m.senderId === user?.id;
           return (
             <div key={m.id} className={`flex ${mine ? 'justify-end' : 'justify-start'}`}>
               <div className={`max-w-[80%] rounded-2xl px-3.5 py-2 text-sm whitespace-pre-wrap break-words ${mine ? 'bg-primary text-white rounded-br-sm' : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 rounded-bl-sm'}`}>
                 {m.content}
-                <div className={`text-[10px] mt-1 ${mine ? 'text-white/70' : 'text-zinc-400'}`}>{time(m.timestamp)}</div>
+                <div className={`text-[10px] mt-1 ${mine ? 'text-white/70' : 'text-zinc-500 dark:text-zinc-400'}`}>{time(m.timestamp)}</div>
               </div>
             </div>
           );
@@ -124,10 +124,10 @@ function MessagesInner() {
         <aside className={`${to ? 'hidden md:flex' : 'flex'} flex-col bg-white dark:bg-zinc-900 md:rounded-2xl md:border border-zinc-200 dark:border-zinc-800 overflow-hidden`}>
           <h1 className="p-4 text-xl font-black text-zinc-900 dark:text-zinc-50 border-b border-zinc-100 dark:border-zinc-800">Messages</h1>
           <div className="flex-1 overflow-y-auto">
-            {conversations.isLoading && <div className="flex justify-center py-10 text-zinc-400"><Loader2 className="w-5 h-5 animate-spin" /></div>}
+            {conversations.isLoading && <div className="flex justify-center py-10 text-zinc-500 dark:text-zinc-400"><Loader2 className="w-5 h-5 animate-spin" /></div>}
             {conversations.error && <p role="alert" className="p-4 text-sm text-red-500">{api.errorMessage(conversations.error)}</p>}
             {conversations.data?.length === 0 && (
-              <div className="p-8 text-center text-sm text-zinc-400"><MessageSquare className="w-10 h-10 mx-auto mb-3 text-zinc-300" />No conversations yet. Message a professional from their card.</div>
+              <div className="p-8 text-center text-sm text-zinc-500 dark:text-zinc-400"><MessageSquare className="w-10 h-10 mx-auto mb-3 text-zinc-300" />No conversations yet. Message a professional from their card.</div>
             )}
             {conversations.data?.map((c) => (
               <button key={c.userId} onClick={() => router.replace(`/messages?to=${c.userId}`)} className={`w-full text-left flex gap-3 p-4 border-b border-zinc-50 dark:border-zinc-800 hover:bg-zinc-50 dark:hover:bg-zinc-800/50 ${c.userId === to ? 'bg-zinc-50 dark:bg-zinc-800/50' : ''}`}>
@@ -147,7 +147,7 @@ function MessagesInner() {
         {to ? (
           <Thread key={to} otherId={to} name={activeName} onBack={() => router.replace('/messages')} />
         ) : (
-          <div className="hidden md:flex items-center justify-center bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 text-sm text-zinc-400">Select a conversation</div>
+          <div className="hidden md:flex items-center justify-center bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 text-sm text-zinc-500 dark:text-zinc-400">Select a conversation</div>
         )}
       </div>
     </main>

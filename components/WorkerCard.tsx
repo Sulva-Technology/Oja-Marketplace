@@ -25,7 +25,7 @@ export function WorkerCard({ worker, onBook }: { worker: Worker; onBook: (w: Wor
                         </div>
                         {worker.pricing != null && (
                             <div className="text-right shrink-0">
-                                <div className="text-[10px] text-zinc-400 font-medium">from</div>
+                                <div className="text-[10px] text-zinc-500 dark:text-zinc-400 font-medium">from</div>
                                 <div className="font-black text-base text-zinc-900 dark:text-zinc-50">{naira(worker.pricing)}</div>
                             </div>
                         )}
@@ -35,10 +35,10 @@ export function WorkerCard({ worker, onBook }: { worker: Worker; onBook: (w: Wor
                             <Star className="w-3.5 h-3.5 text-amber-400 fill-amber-400" />
                             {worker.rating != null ? (
                                 <>
-                                    {worker.rating} <span className="text-zinc-400 font-normal">({worker.reviewCount})</span>
+                                    {worker.rating} <span className="text-zinc-500 dark:text-zinc-400 font-normal">({worker.reviewCount})</span>
                                 </>
                             ) : (
-                                <span className="font-medium text-zinc-400">New</span>
+                                <span className="font-medium text-zinc-500 dark:text-zinc-400">New</span>
                             )}
                         </div>
                         {worker.location && (

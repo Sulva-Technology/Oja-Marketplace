@@ -40,7 +40,7 @@ export default function PostedJobsPage() {
       {message && <p role="status" className={`mb-4 text-sm font-semibold rounded-xl p-3 ${message.ok ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/30' : 'bg-red-50 text-red-600 dark:bg-red-950/30'}`}>{message.text}</p>}
 
       {isLoading ? (
-        <div className="py-16 flex justify-center text-zinc-400" role="status"><Loader2 className="w-5 h-5 animate-spin" /></div>
+        <div className="py-16 flex justify-center text-zinc-500 dark:text-zinc-400" role="status"><Loader2 className="w-5 h-5 animate-spin" /></div>
       ) : error ? (
         <div role="alert" className="py-12 text-center"><p className="text-sm text-zinc-500 mb-3">{api.errorMessage(error)}</p><button onClick={() => mutate()} className="text-sm font-bold text-primary">Try again</button></div>
       ) : !jobs || jobs.length === 0 ? (
@@ -77,7 +77,7 @@ export default function PostedJobsPage() {
                           <Link href={`/messages?to=${a.workerId}`} className="font-bold text-sm text-zinc-900 dark:text-zinc-50 hover:underline">{a.workerName}</Link>
                           {a.proposedBudget != null && <span className="ml-2 text-xs font-bold text-primary">{naira(a.proposedBudget)}</span>}
                         </div>
-                        <span className="text-[10px] font-bold uppercase text-zinc-400">{a.status}</span>
+                        <span className="text-[10px] font-bold uppercase text-zinc-500 dark:text-zinc-400">{a.status}</span>
                       </div>
                       <p className="text-xs text-zinc-600 dark:text-zinc-400 whitespace-pre-wrap">{a.message}</p>
                       {job.status === 'open' && a.status === 'pending' && (

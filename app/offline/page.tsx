@@ -119,7 +119,7 @@ export default function OfflinePage() {
                 </div>
 
                 {/* Footer badge */}
-                <div className="flex items-center justify-center gap-1.5 text-xs text-zinc-400">
+                <div className="flex items-center justify-center gap-1.5 text-xs text-zinc-500 dark:text-zinc-400">
                     <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
                     <span>Oja Progressive Web App</span>
                 </div>

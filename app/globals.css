@@ -25,7 +25,7 @@
 
 @layer base {
   :root {
-    --primary: #028090;
+    --primary: #027586;
     --primary-dark: #016b78;
     --secondary: #00A896;
     --accent: #F9A826;
@@ -48,7 +48,7 @@
 
   .dark {
     --primary: #04A0B0;
-    --primary-dark: #028090;
+    --primary-dark: #027586;
     --secondary: #00A896;
     --accent: #F9A826;
     

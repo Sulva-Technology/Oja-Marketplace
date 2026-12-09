@@ -123,8 +123,8 @@ export default function AuthGateway({ onAuthSuccess, isGatewayMode = false }: Au
                 disabled={needsCode}
                 className={`${inputCls} pr-10`}
             />
-            <Lock className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-            <button type="button" aria-label={showPassword ? 'Hide password' : 'Show password'} onClick={() => setShowPassword(!showPassword)} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200">
+            <Lock className="w-4 h-4 text-zinc-500 dark:text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <button type="button" aria-label={showPassword ? 'Hide password' : 'Show password'} onClick={() => setShowPassword(!showPassword)} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-zinc-500 dark:text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200">
                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
             </button>
         </div>
@@ -142,7 +142,7 @@ export default function AuthGateway({ onAuthSuccess, isGatewayMode = false }: Au
                     </div>
                     <div className="flex flex-col">
                         <span className="text-2xl font-black tracking-tight text-zinc-900 dark:text-white">Oja</span>
-                        <span className="text-[10px] uppercase font-bold text-zinc-400 -mt-1 tracking-widest">Marketplace</span>
+                        <span className="text-[10px] uppercase font-bold text-zinc-500 dark:text-zinc-400 -mt-1 tracking-widest">Marketplace</span>
                     </div>
                 </div>
                 {!isGatewayMode ? (
@@ -150,7 +150,7 @@ export default function AuthGateway({ onAuthSuccess, isGatewayMode = false }: Au
                         <ArrowLeft className="w-3.5 h-3.5" /> Back to Home
                     </Link>
                 ) : (
-                    <div className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 bg-zinc-100 dark:bg-zinc-900 px-3 py-1.5 rounded-full border border-zinc-200 dark:border-zinc-800 flex items-center gap-1.5">
+                    <div className="text-[11px] font-bold text-zinc-600 dark:text-zinc-400 bg-zinc-100 dark:bg-zinc-900 px-3 py-1.5 rounded-full border border-zinc-200 dark:border-zinc-800 flex items-center gap-1.5">
                         <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" /> Escrow-protected payments
                     </div>
                 )}
@@ -175,7 +175,7 @@ export default function AuthGateway({ onAuthSuccess, isGatewayMode = false }: Au
                                     <label htmlFor="si-email" className={labelCls}>Email address</label>
                                     <div className="relative">
                                         <input id="si-email" type="email" required autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@example.com" disabled={needsCode} className={inputCls} />
-                                        <Mail className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                                        <Mail className="w-4 h-4 text-zinc-500 dark:text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                                     </div>
                                 </div>
                                 <div>
@@ -219,27 +219,27 @@ export default function AuthGateway({ onAuthSuccess, isGatewayMode = false }: Au
                                     <label htmlFor="su-name" className={labelCls}>Full name</label>
                                     <div className="relative">
                                         <input id="su-name" required minLength={2} maxLength={100} autoComplete="name" value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Amaka Okafor" className={inputCls} />
-                                        <User className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                                        <User className="w-4 h-4 text-zinc-500 dark:text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                                     </div>
                                 </div>
                                 <div>
                                     <label htmlFor="su-email" className={labelCls}>Email address</label>
                                     <div className="relative">
                                         <input id="su-email" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@example.com" className={inputCls} />
-                                        <Mail className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                                        <Mail className="w-4 h-4 text-zinc-500 dark:text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                                     </div>
                                 </div>
                                 <div>
                                     <label htmlFor="su-phone" className={labelCls}>Phone (optional)</label>
                                     <div className="relative">
                                         <input id="su-phone" type="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+234 801 234 5678" className={inputCls} />
-                                        <Phone className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                                        <Phone className="w-4 h-4 text-zinc-500 dark:text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                                     </div>
                                 </div>
                                 <div>
                                     <label htmlFor="su-password" className={labelCls}>Create password</label>
                                     {passwordField('su-password', 'new-password')}
-                                    <p className="text-[11px] text-zinc-400 mt-1">{PASSWORD_HINT}.</p>
+                                    <p className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-1">{PASSWORD_HINT}.</p>
                                 </div>
                                 <LegalNote />
                                 <button type="submit" disabled={loading} className="w-full bg-primary hover:bg-teal-600 text-white font-bold py-3.5 px-4 rounded-xl text-xs transition-all flex items-center justify-center gap-2 shadow-lg active:scale-95 disabled:opacity-50">
@@ -267,7 +267,7 @@ export default function AuthGateway({ onAuthSuccess, isGatewayMode = false }: Au
                                     <label htmlFor="fp-email" className={labelCls}>Account email</label>
                                     <div className="relative">
                                         <input id="fp-email" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@example.com" className={inputCls} />
-                                        <Mail className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                                        <Mail className="w-4 h-4 text-zinc-500 dark:text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                                     </div>
                                 </div>
                                 <button type="submit" disabled={loading} className={primaryBtn}>{loading ? 'Sending…' : 'Send reset link'}</button>
@@ -290,7 +290,7 @@ export default function AuthGateway({ onAuthSuccess, isGatewayMode = false }: Au
                 </div>
             </div>
 
-            <footer className="text-center text-xs text-zinc-400 dark:text-zinc-600 z-10 py-4">&copy; {new Date().getFullYear()} Oja. All rights reserved.</footer>
+            <footer className="text-center text-xs text-zinc-600 dark:text-zinc-400 z-10 py-4">&copy; {new Date().getFullYear()} Oja. All rights reserved.</footer>
         </main>
     );
 }

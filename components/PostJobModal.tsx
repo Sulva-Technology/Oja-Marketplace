@@ -68,7 +68,7 @@ function JobDialog({ onClose }: { onClose: () => void }) {
       <motion.div role="dialog" aria-modal="true" aria-label="Post a job" initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 40, opacity: 0 }} onClick={(e) => e.stopPropagation()} className="bg-white dark:bg-zinc-900 rounded-t-2xl sm:rounded-2xl w-full max-w-lg max-h-[92vh] overflow-y-auto shadow-2xl border border-zinc-200 dark:border-zinc-800">
         {done ? (
           <div className="p-8 flex flex-col items-center text-center">
-            <div className="w-16 h-16 bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 rounded-full flex items-center justify-center mb-4"><CheckCircle2 className="w-9 h-9" /></div>
+            <div className="w-16 h-16 bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 rounded-full flex items-center justify-center mb-4"><CheckCircle2 className="w-9 h-9" /></div>
             <h3 className="text-lg font-bold text-zinc-900 dark:text-zinc-50 mb-2">Job posted</h3>
             <p className="text-sm text-zinc-500 mb-6">Verified workers can now apply. We will email you when someone does.</p>
             <button onClick={() => { onClose(); router.push('/posted-jobs'); }} className="w-full bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 py-3 rounded-xl font-bold text-sm">View my posted jobs</button>
@@ -77,7 +77,7 @@ function JobDialog({ onClose }: { onClose: () => void }) {
           <form onSubmit={submit} className="p-6 space-y-4">
             <div className="flex justify-between items-start">
               <h2 className="text-xl font-bold text-zinc-900 dark:text-zinc-50 flex items-center gap-2"><Briefcase className="w-5 h-5 text-primary" /> Post a job</h2>
-              <button type="button" onClick={onClose} aria-label="Close" className="text-zinc-400"><X className="w-5 h-5" /></button>
+              <button type="button" onClick={onClose} aria-label="Close" className="text-zinc-500 dark:text-zinc-400"><X className="w-5 h-5" /></button>
             </div>
             <div>
               <label htmlFor="pj-title" className={label}>Title</label>

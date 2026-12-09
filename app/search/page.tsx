@@ -53,11 +53,11 @@ function SearchInner() {
         className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 shadow-sm mb-6 flex flex-col md:flex-row gap-4 items-center"
       >
         <div className="relative w-full flex-1">
-          <Search className="absolute left-4 top-3.5 w-5 h-5 text-zinc-400" />
+          <Search className="absolute left-4 top-3.5 w-5 h-5 text-zinc-500 dark:text-zinc-400" />
           <input type="search" aria-label="Search professionals" placeholder="Search by name, trade or keyword…" value={draft} onChange={(e) => setDraft(e.target.value)} className="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-xl py-3 pl-12 pr-4 text-zinc-900 dark:text-zinc-50 outline-none focus:ring-2 focus:ring-primary text-sm placeholder-zinc-400" />
         </div>
         <div className="flex items-center gap-2 bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-xl px-3 py-2">
-          <SlidersHorizontal className="w-4 h-4 text-zinc-400" />
+          <SlidersHorizontal className="w-4 h-4 text-zinc-500 dark:text-zinc-400" />
           <select aria-label="Sort results" value={sort} onChange={(e) => update({ sort: e.target.value })} className="bg-transparent border-none text-xs font-medium text-zinc-700 dark:text-zinc-300 outline-none cursor-pointer">
             {SORTS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
           </select>
@@ -80,7 +80,7 @@ function SearchInner() {
         </div>
       ) : (
         <>
-          <p className="text-xs text-zinc-400 mb-3" aria-live="polite">{workers.isLoading ? 'Searching…' : `${total} professional${total === 1 ? '' : 's'} found`}</p>
+          <p className="text-xs text-zinc-500 dark:text-zinc-400 mb-3" aria-live="polite">{workers.isLoading ? 'Searching…' : `${total} professional${total === 1 ? '' : 's'} found`}</p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {workers.isLoading ? (
               [...Array(4)].map((_, i) => <WorkerCardSkeleton key={i} />)

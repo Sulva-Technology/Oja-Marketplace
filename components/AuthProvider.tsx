@@ -66,7 +66,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                 <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center animate-bounce shadow-lg">
                     <span className="text-white font-black text-xl leading-none">O</span>
                 </div>
-                <div className="text-xs font-bold uppercase tracking-widest text-zinc-400">Loading Oja…</div>
+                <div className="text-xs font-bold uppercase tracking-widest text-zinc-500 dark:text-zinc-400">Loading Oja…</div>
             </div>
         );
     }

@@ -106,13 +106,13 @@ function SecurityCard() {
       </form>
 
       <div className="border-t border-zinc-100 dark:border-zinc-800 pt-4 space-y-3">
-        <p className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">Two-factor authentication: <span className={user?.twoFactorEnabled ? 'text-emerald-600' : 'text-zinc-400'}>{user?.twoFactorEnabled ? 'On' : 'Off'}</span></p>
+        <p className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">Two-factor authentication: <span className={user?.twoFactorEnabled ? 'text-emerald-700 dark:text-emerald-400' : 'text-zinc-500 dark:text-zinc-400'}>{user?.twoFactorEnabled ? 'On' : 'Off'}</span></p>
         {!user?.twoFactorEnabled && !setup && <button className={ghost} disabled={busy} onClick={async () => { try { setSetup(await api.startTwoFactor()); } catch (err) { setMsg({ ok: false, text: api.errorMessage(err) }); } }}>Set up authenticator app</button>}
         {setup && (
           <div className="space-y-3">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={setup.qrCodeDataUrl} alt="Scan with your authenticator app" className="w-40 h-40 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white" />
-            <p className="text-[11px] text-zinc-400 break-all">Or enter this key manually: <code>{setup.secret}</code></p>
+            <p className="text-[11px] text-zinc-500 dark:text-zinc-400 break-all">Or enter this key manually: <code>{setup.secret}</code></p>
             <div className="flex gap-2"><input inputMode="numeric" maxLength={6} aria-label="6-digit code" placeholder="6-digit code" className={`${input} max-w-[160px]`} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} /><button className={btn} disabled={busy || code.length !== 6} onClick={() => twoFactor(() => api.confirmTwoFactor(code), 'Two-factor authentication is on.')}>Confirm</button></div>
           </div>
         )}

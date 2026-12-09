@@ -47,7 +47,7 @@ function ResetForm() {
                     <form onSubmit={submit} className="space-y-4">
                         <input type="password" autoComplete="new-password" required placeholder="New password" aria-label="New password" value={password} onChange={(e) => setPassword(e.target.value)} className={cls} />
                         <input type="password" autoComplete="new-password" required placeholder="Confirm new password" aria-label="Confirm new password" value={confirm} onChange={(e) => setConfirm(e.target.value)} className={cls} />
-                        <p className="text-[11px] text-zinc-400">{PASSWORD_HINT}.</p>
+                        <p className="text-[11px] text-zinc-500 dark:text-zinc-400">{PASSWORD_HINT}.</p>
                         {error && <p role="alert" className="text-xs font-semibold text-red-600 bg-red-50 dark:bg-red-950/30 rounded-xl p-3">{error}</p>}
                         <button type="submit" disabled={busy} className="w-full bg-primary text-white font-bold py-3.5 rounded-xl text-sm disabled:opacity-50">{busy ? 'Updating…' : 'Update password'}</button>
                     </form>

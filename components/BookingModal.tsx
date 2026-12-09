@@ -94,7 +94,7 @@ function BookingDialog({ worker, onClose }: { worker: Worker; onClose: () => voi
                                 <h2 className="text-xl font-bold text-zinc-900 dark:text-zinc-50">Request {worker.name}</h2>
                                 <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1 flex items-center gap-1"><Lock className="w-3 h-3" /> Pay only after they accept</p>
                             </div>
-                            <button type="button" onClick={onClose} aria-label="Close" className="text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300"><X className="w-5 h-5" /></button>
+                            <button type="button" onClick={onClose} aria-label="Close" className="text-zinc-500 dark:text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300"><X className="w-5 h-5" /></button>
                         </div>
 
                         {worker.categories.length === 0 ? (
@@ -116,7 +116,7 @@ function BookingDialog({ worker, onClose }: { worker: Worker; onClose: () => voi
                                 <div>
                                     <label htmlFor="bk-price" className={label}>Your offer (₦)</label>
                                     <input id="bk-price" type="number" required min={1} step="0.01" inputMode="decimal" className={field} value={price} onChange={(e) => setPrice(e.target.value)} />
-                                    {worker.pricing != null && <p className="text-[11px] text-zinc-400 mt-1">{worker.name} usually starts from {naira(worker.pricing)}. They can accept or decline your offer.</p>}
+                                    {worker.pricing != null && <p className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-1">{worker.name} usually starts from {naira(worker.pricing)}. They can accept or decline your offer.</p>}
                                 </div>
                                 <div>
                                     <label htmlFor="bk-address" className={label}>Address (optional)</label>
