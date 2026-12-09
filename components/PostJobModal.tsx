@@ -24,6 +24,7 @@ function JobDialog({ onClose }: { onClose: () => void }) {
   const router = useRouter();
   const { mutate } = useSWRConfig();
   const categories = useSWR('categories', api.getCategories);
+  // eslint-disable-next-line react-hooks/purity -- earliest bookable time is captured once when the modal opens
   const minDate = useMemo(() => localInput(new Date(Date.now() + 60 * 60 * 1000)), []);
 
   const [title, setTitle] = useState('');

@@ -34,6 +34,7 @@ export function PwaInstallPrompt() {
         // Detect iOS
         const userAgent = window.navigator.userAgent.toLowerCase();
         const isIosDevice = /iphone|ipad|ipod/.test(userAgent);
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- user agent and display mode are browser-only, so they are read after mount
         setIsIos(isIosDevice);
 
         if (isIosDevice && !isStandalone && !isDismissedRecently) {

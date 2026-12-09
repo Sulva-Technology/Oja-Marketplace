@@ -40,6 +40,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     useEffect(() => {
         // The session lives in localStorage, which only exists in the browser, so it is restored after mount.
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- the session lives in localStorage, so it is restored after mount
         void refreshUser().finally(() => setReady(true));
         const onLogout = () => setUser(null);
         window.addEventListener(api.LOGOUT_EVENT, onLogout);

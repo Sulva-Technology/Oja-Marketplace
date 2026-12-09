@@ -27,6 +27,7 @@ export default function BookingModal({ worker, onClose }: { worker: Worker | nul
 }
 
 function BookingDialog({ worker, onClose }: { worker: Worker; onClose: () => void }) {
+    // eslint-disable-next-line react-hooks/purity -- earliest bookable time is captured once when the dialog opens
     const minDate = useMemo(() => localInput(new Date(Date.now() + 60 * 60 * 1000)), []);
     const [serviceId, setServiceId] = useState(worker.categories[0]?.id ?? '');
     const [when, setWhen] = useState('');

@@ -9,6 +9,7 @@ export default function OfflinePage() {
     const [isRetrying, setIsRetrying] = useState(false);
 
     useEffect(() => {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- navigator.onLine only exists in the browser, so it is read after mount
         setIsOnline(navigator.onLine);
 
         const handleOnline = () => {

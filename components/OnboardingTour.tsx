@@ -57,6 +57,7 @@ export function OnboardingTour() {
         // Check if user has completed onboarding check
         const tourStatus = localStorage.getItem('oja_buyer_tour_completed');
         if (!tourStatus) {
+            // eslint-disable-next-line react-hooks/set-state-in-effect -- localStorage is browser-only, so the tour state is read after mount
             setIsCompleted(false);
             setActiveStep(0);
         }
