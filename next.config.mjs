@@ -38,6 +38,7 @@ const securityHeaders = [
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  output: 'standalone', // minimal self-contained server for the Docker image
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }];
   },
